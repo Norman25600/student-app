@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Registration</title>
+</head>
+<body style="font-family: Arial; text-align: center;">
+
+  <h1>Student Registration System</h1>
+
+<input type="text" id="name" placeholder="Enter Name">
+<br><br>
+
+<input type="email" id="email" placeholder="Enter Email">
+<br><br>
+
+<button onclick="addUser()">Submit</button>
+
+
+<h2>Registered Students</h2>
+<ul id="list"></ul>
+
+
+<script>
+  async function addUser() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+
+    if (name === "" || email === "") {
+      alert("Please fill in all fields");
+      return;
+    }
+
+    await fetch("/api/users", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, email })
+    });
+
+    loadUsers();
+
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+  }
+
+  async function loadUsers() {
+    const res = await fetch("/api/users");
+    const data = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach(user => {
+      const li = document.createElement("li");
+      li.textContent = user.name + " (" + user.email + ")";
+      list.appendChild(li);
+    });
+  }
+
+  loadUsers();
+</script>
+
+</body>
+</html>
